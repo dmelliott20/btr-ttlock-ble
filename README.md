@@ -79,6 +79,8 @@ When a step needs the lock and it has not been heard in the last few seconds, th
 
 Passcodes are stored only as a digest, and shown as their first digit and last two (`1•••56`). That is why changing a passcode asks for the current code.
 
+Use **Edit validity** on a fingerprint to read its current dates and save a new verified access window.
+
 ## Actions
 
 All of them take a `device_id` and need a key with admin rights (every key from pairing, and the owner's key from an account):
@@ -91,6 +93,8 @@ All of them take a `device_id` and need a key with admin rights (every key from 
 | `btr_ttlock_ble.add_card` | Wait for a card at the reader and enrol it. Returns the card number. |
 | `btr_ttlock_ble.delete_card` | Delete a card by its number. |
 | `btr_ttlock_ble.add_fingerprint` | Wait for the same finger several times and enrol it. Returns the fingerprint number. |
+| `btr_ttlock_ble.get_fingerprint_validity` | Read an enrolled fingerprint’s start and end in lock-local time. Unset dates are null. Weekly restrictions are outside this response. |
+| `btr_ttlock_ble.set_fingerprint_validity` | Change an enrolled fingerprint’s start and end dates and verify both against the lock’s readback. |
 | `btr_ttlock_ble.delete_fingerprint` | Delete a fingerprint by its number. |
 
 Enrolment fires `btr_ttlock_ble_enrollment` events with a `stage` of `waiting`, `scan_accepted` (with a `scans` count), `enrolled` (with the `number`) or `failed`, so a dashboard or automation can tell the person at the lock what to do.

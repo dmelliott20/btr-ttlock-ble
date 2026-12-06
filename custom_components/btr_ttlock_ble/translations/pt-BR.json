@@ -230,7 +230,7 @@
       "message": "{lock} foi adicionada com uma chave sem senha de administrador, por isso as credenciais dela não podem ser alteradas."
     },
     "end_before_start": {
-      "message": "O fim do período de validade tem de ser depois do início."
+      "message": "O fim do período de validade tem de ser depois do início. A fechadura usa minutos inteiros."
     },
     "credential_action_failed": {
       "message": "{lock} não concluiu a alteração: {error}"
@@ -367,6 +367,42 @@
         "end": {
           "name": "Válida até",
           "description": "Deixe vazio para que continue válida para sempre."
+        }
+      }
+    },
+    "get_fingerprint_validity": {
+      "name": "Consultar validade da impressão digital",
+      "description": "Lê as datas de início e fim de uma impressão digital cadastrada.",
+      "fields": {
+        "device_id": {
+          "name": "Fechadura",
+          "description": "A fechadura TTLock a alterar."
+        },
+        "fingerprint": {
+          "name": "Número da digital",
+          "description": "O número mostrado na entidade de nome da digital."
+        }
+      }
+    },
+    "set_fingerprint_validity": {
+      "name": "Definir validade da impressão digital",
+      "description": "Altera quando uma impressão digital cadastrada pode destrancar a fechadura.",
+      "fields": {
+        "device_id": {
+          "name": "Fechadura",
+          "description": "A fechadura TTLock a alterar."
+        },
+        "fingerprint": {
+          "name": "Número da digital",
+          "description": "O número mostrado na entidade de nome da digital."
+        },
+        "start": {
+          "name": "Válida a partir de",
+          "description": "Deixe em branco para manter a configuração de início atual."
+        },
+        "end": {
+          "name": "Válida até",
+          "description": "A data e a hora de expiração são obrigatórias."
         }
       }
     },
