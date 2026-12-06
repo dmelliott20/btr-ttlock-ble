@@ -230,7 +230,7 @@
       "message": "{lock} was added with a key that has no admin passcode, so its credentials cannot be changed."
     },
     "end_before_start": {
-      "message": "The end of the validity period must be after its start."
+      "message": "The end of the validity period must be after its start. The lock uses whole minutes."
     },
     "credential_action_failed": {
       "message": "{lock} did not complete the change: {error}"
@@ -398,11 +398,11 @@
         },
         "start": {
           "name": "Valid from",
-          "description": "Leave empty for no start date."
+          "description": "Leave blank to keep the current start setting."
         },
         "end": {
           "name": "Valid until",
-          "description": "Leave empty to keep it valid for good."
+          "description": "The expiry date and time are required."
         }
       }
     },

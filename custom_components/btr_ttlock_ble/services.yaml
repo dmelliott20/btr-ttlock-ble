@@ -86,7 +86,6 @@ set_fingerprint_validity:
       selector:
         text:
     start:
-      required: true
       selector:
         datetime:
     end:

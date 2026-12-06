@@ -230,7 +230,7 @@
       "message": "{lock} foi adicionada com uma chave sem senha de administrador, por isso as credenciais dela não podem ser alteradas."
     },
     "end_before_start": {
-      "message": "O fim do período de validade tem de ser depois do início."
+      "message": "O fim do período de validade tem de ser depois do início. A fechadura usa minutos inteiros."
     },
     "credential_action_failed": {
       "message": "{lock} não concluiu a alteração: {error}"
@@ -398,11 +398,11 @@
         },
         "start": {
           "name": "Válida a partir de",
-          "description": "Deixe vazio para não ter data de início."
+          "description": "Deixe em branco para manter a configuração de início atual."
         },
         "end": {
           "name": "Válida até",
-          "description": "Deixe vazio para que continue válida para sempre."
+          "description": "A data e a hora de expiração são obrigatórias."
         }
       }
     },

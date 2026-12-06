@@ -347,9 +347,9 @@ class TtlockBlePanel extends HTMLElement {
       }
       this._openDialog({
         title: `Edit validity for ${cred.name || cred.label}`,
-        note: "Use the lock’s local time. If you change the start, pick a future time.",
+        note: "Use the lock’s local time. Leave the start blank to keep the lock’s current start setting.",
         fields: [
-          { id: "start", label: "Valid from", type: "datetime-local", value: response.start, required: true },
+          { id: "start", label: "Valid from (optional)", type: "datetime-local", value: response.start },
           { id: "end", label: "Valid until", type: "datetime-local", value: response.end, required: true },
         ],
         submit: "Save",
@@ -360,10 +360,12 @@ class TtlockBlePanel extends HTMLElement {
               { ...data, ...this._validity(v) },
               true,
             );
-            if (response?.past_start_removed) {
-              return "The lock automatically removed the start time because it was in the past. The new end time was confirmed.";
-            }
-            return "Validity updated and verified";
+            const verified = response?.past_start_removed
+              ? "The lock automatically removed the start time because it was in the past. The new end time was confirmed."
+              : "Validity updated and verified.";
+            return response?.end_expired
+              ? `${verified} This fingerprint’s access has expired.`
+              : verified;
           }),
       });
       return "Validity read from the lock";

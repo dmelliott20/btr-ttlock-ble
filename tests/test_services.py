@@ -410,11 +410,14 @@ class TestFingerprints:
         client.add_fingerprint.assert_not_awaited()
         client.delete_fingerprint.assert_not_awaited()
 
+    @pytest.mark.parametrize("end_expired", [False, True])
     async def test_set_fingerprint_validity_accepts_removed_past_start(
-        self, hass, device_id, client
+        self, hass, device_id, client, end_expired
     ):
         start = dt.datetime.fromisoformat("2020-01-01T09:00:00")
-        end = dt.datetime.fromisoformat("2090-01-01T10:00:00")
+        end = dt.datetime.fromisoformat(
+            "2020-01-01T10:00:00" if end_expired else "2090-01-01T10:00:00"
+        )
         client.get_fingerprints.side_effect = [
             [FingerprintEntry(_FP_RAW[:4], 1, start, None)],
             [FingerprintEntry(_FP_RAW[:4], 1, None, end)],
@@ -429,7 +432,51 @@ class TestFingerprints:
             end=end.isoformat(),
         )
 
-        assert response == {"past_start_removed": True}
+        assert response == {"past_start_removed": True, "end_expired": end_expired}
+
+    @pytest.mark.parametrize("has_start", [False, True])
+    async def test_set_fingerprint_expiry_preserves_existing_start(
+        self, hass, device_id, client, has_start
+    ):
+        start = dt.datetime.fromisoformat("2090-01-01T09:00:00") if has_start else None
+        end = dt.datetime.fromisoformat("2090-01-01T10:00:00")
+        client.get_fingerprints.side_effect = [
+            [FingerprintEntry(_FP_RAW[:4], 1, start, None)],
+            [FingerprintEntry(_FP_RAW[:4], 1, start, end)],
+        ]
+
+        response = await _call(
+            hass,
+            "set_fingerprint_validity",
+            device_id=device_id,
+            fingerprint=_FP_NUMBER,
+            end=end.isoformat(),
+        )
+
+        client.set_fingerprint_validity.assert_awaited_once_with(
+            _FP_RAW, start_date=start, end_date=end
+        )
+        assert response == {"past_start_removed": False, "end_expired": False}
+
+    async def test_set_fingerprint_expiry_before_existing_start_is_refused(
+        self, hass, device_id, client
+    ):
+        start = dt.datetime.fromisoformat("2090-01-01T09:00:00")
+        client.get_fingerprints.return_value = [
+            FingerprintEntry(_FP_RAW[:4], 1, start, None)
+        ]
+
+        with pytest.raises(ServiceValidationError) as error:
+            await _call(
+                hass,
+                "set_fingerprint_validity",
+                device_id=device_id,
+                fingerprint=_FP_NUMBER,
+                end="2090-01-01T08:59:00",
+            )
+
+        assert error.value.translation_key == "end_before_start"
+        client.set_fingerprint_validity.assert_not_awaited()
 
     @pytest.mark.parametrize(
         "readback", ["mismatch", "missing", "unreachable", "removed_future_start"]

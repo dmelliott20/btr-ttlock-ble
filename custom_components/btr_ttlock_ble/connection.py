@@ -20,6 +20,7 @@ import time
 from typing import TYPE_CHECKING
 
 from homeassistant.components.bluetooth import async_ble_device_from_address
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .connection_quality import TtlockBleConnectionQuality
@@ -517,6 +518,8 @@ class TtlockBleConnection:
                 raise TTLockError(msg)
             try:
                 return await operation(client)
+            except ServiceValidationError:
+                raise
             except TTLockError:
                 await self._async_disconnect_locked()
                 raise
