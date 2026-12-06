@@ -43,6 +43,7 @@ def client(mock_ttlock_connection) -> MagicMock:
         "delete_card",
         "add_fingerprint",
         "delete_fingerprint",
+        "set_fingerprint_validity",
     ):
         setattr(fake, name, AsyncMock(return_value=None))
     fake.get_passcodes = AsyncMock(return_value=[])
@@ -371,6 +372,31 @@ class TestFingerprints:
         )
 
         client.delete_fingerprint.assert_awaited_once_with(_FP_RAW)
+
+    async def test_set_fingerprint_validity_uses_existing_enrollment(
+        self, hass, device_id, client
+    ):
+        client.get_fingerprints.return_value = [
+            FingerprintEntry(
+                fingerprint_id=_FP_RAW[:4], slot=1, start_date=None, end_date=None
+            )
+        ]
+
+        await _call(
+            hass,
+            "set_fingerprint_validity",
+            device_id=device_id,
+            fingerprint=_FP_NUMBER,
+            start="2026-12-06 09:00:00",
+            end="2026-12-06 10:00:00",
+        )
+
+        args, kwargs = client.set_fingerprint_validity.await_args
+        assert args == (_FP_RAW,)
+        assert kwargs["start_date"].isoformat() == "2026-12-06T09:00:00"
+        assert kwargs["end_date"].isoformat() == "2026-12-06T10:00:00"
+        client.add_fingerprint.assert_not_awaited()
+        client.delete_fingerprint.assert_not_awaited()
 
     async def test_delete_of_an_unknown_number_is_refused(
         self, hass, device_id, client

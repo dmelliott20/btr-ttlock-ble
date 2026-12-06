@@ -384,6 +384,28 @@
         }
       }
     },
+    "set_fingerprint_validity": {
+      "name": "הגדרת תוקף טביעת אצבע",
+      "description": "שינוי הזמנים שבהם טביעת אצבע רשומה יכולה לפתוח את המנעול.",
+      "fields": {
+        "device_id": {
+          "name": "מנעול",
+          "description": "מנעול ה-TTLock לשינוי."
+        },
+        "fingerprint": {
+          "name": "מספר טביעת אצבע",
+          "description": "המספר שמוצג בישות השם של טביעת האצבע."
+        },
+        "start": {
+          "name": "בתוקף מ-",
+          "description": "השאירו ריק ללא תאריך התחלה."
+        },
+        "end": {
+          "name": "בתוקף עד",
+          "description": "השאירו ריק כדי שתישאר בתוקף לצמיתות."
+        }
+      }
+    },
     "delete_fingerprint": {
       "name": "מחיקת טביעת אצבע",
       "description": "מסיר טביעת אצבע מהמנעול.",

@@ -384,6 +384,28 @@
         }
       }
     },
+    "set_fingerprint_validity": {
+      "name": "Definir validade da impressão digital",
+      "description": "Altera quando uma impressão digital cadastrada pode destrancar a fechadura.",
+      "fields": {
+        "device_id": {
+          "name": "Fechadura",
+          "description": "A fechadura TTLock a alterar."
+        },
+        "fingerprint": {
+          "name": "Número da digital",
+          "description": "O número mostrado na entidade de nome da digital."
+        },
+        "start": {
+          "name": "Válida a partir de",
+          "description": "Deixe vazio para não ter data de início."
+        },
+        "end": {
+          "name": "Válida até",
+          "description": "Deixe vazio para que continue válida para sempre."
+        }
+      }
+    },
     "delete_fingerprint": {
       "name": "Excluir digital",
       "description": "Remove uma digital da fechadura.",
