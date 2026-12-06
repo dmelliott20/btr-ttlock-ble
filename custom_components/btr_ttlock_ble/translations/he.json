@@ -370,6 +370,20 @@
         }
       }
     },
+    "get_fingerprint_validity": {
+      "name": "קריאת תוקף טביעת אצבע",
+      "description": "קריאת תאריכי ההתחלה והסיום של טביעת אצבע רשומה.",
+      "fields": {
+        "device_id": {
+          "name": "מנעול",
+          "description": "מנעול ה-TTLock לשינוי."
+        },
+        "fingerprint": {
+          "name": "מספר טביעת אצבע",
+          "description": "המספר שמוצג בישות השם של טביעת האצבע."
+        }
+      }
+    },
     "delete_fingerprint": {
       "name": "מחיקת טביעת אצבע",
       "description": "מסיר טביעת אצבע מהמנעול.",

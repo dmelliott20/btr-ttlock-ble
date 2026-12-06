@@ -61,6 +61,7 @@ SERVICE_ADD_CARD = "add_card"
 SERVICE_DELETE_CARD = "delete_card"
 SERVICE_ADD_FINGERPRINT = "add_fingerprint"
 SERVICE_DELETE_FINGERPRINT = "delete_fingerprint"
+SERVICE_GET_FINGERPRINT_VALIDITY = "get_fingerprint_validity"
 
 ATTR_DEVICE_ID = "device_id"
 ATTR_PASSCODE = "passcode"
@@ -166,6 +167,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
             _async_add_fingerprint,
             probatio.Schema({**_LOCK, **_NAME, **_VALIDITY}),
             SupportsResponse.OPTIONAL,
+        ),
+        SERVICE_GET_FINGERPRINT_VALIDITY: (
+            _async_get_fingerprint_validity,
+            probatio.Schema(
+                {**_LOCK, probatio.Required(ATTR_FINGERPRINT): _CREDENTIAL_NUMBER}
+            ),
+            SupportsResponse.ONLY,
         ),
         SERVICE_DELETE_FINGERPRINT: (
             _async_delete_fingerprint,
@@ -592,3 +600,28 @@ async def _async_delete_fingerprint(call: ServiceCall) -> None:
     await _async_forget(
         call, target, TtlockBleKnownCredential.from_fingerprint(deleted)
     )
+
+
+async def _async_get_fingerprint_validity(call: ServiceCall) -> ServiceResponse:
+    target = _resolve(call)
+    number = int(call.data[ATTR_FINGERPRINT])
+
+    async def _read(client: TTLockClient) -> FingerprintEntry | None:
+        for entry in await client.get_fingerprints():
+            if TtlockBleEnrolledFingerprint.from_entry(entry).number == number:
+                return entry
+        return None
+
+    fingerprint: FingerprintEntry | None = await _async_run(
+        target, SERVICE_GET_FINGERPRINT_VALIDITY, _read
+    )
+    if fingerprint is None:
+        raise _not_found(target, str(number))
+    return {
+        ATTR_START: fingerprint.start_date.isoformat()
+        if fingerprint.start_date is not None
+        else None,
+        ATTR_END: fingerprint.end_date.isoformat()
+        if fingerprint.end_date is not None
+        else None,
+    }

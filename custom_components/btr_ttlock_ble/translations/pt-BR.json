@@ -370,6 +370,20 @@
         }
       }
     },
+    "get_fingerprint_validity": {
+      "name": "Consultar validade da impressão digital",
+      "description": "Lê as datas de início e fim de uma impressão digital cadastrada.",
+      "fields": {
+        "device_id": {
+          "name": "Fechadura",
+          "description": "A fechadura TTLock a alterar."
+        },
+        "fingerprint": {
+          "name": "Número da digital",
+          "description": "O número mostrado na entidade de nome da digital."
+        }
+      }
+    },
     "delete_fingerprint": {
       "name": "Excluir digital",
       "description": "Remove uma digital da fechadura.",

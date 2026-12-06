@@ -76,7 +76,8 @@ async def _call(hass, service, **data):
         service,
         data,
         blocking=True,
-        return_response=service in {"add_card", "add_fingerprint"},
+        return_response=service
+        in {"add_card", "add_fingerprint", "get_fingerprint_validity"},
     )
 
 
@@ -332,6 +333,30 @@ class TestFingerprints:
         await hass.async_block_till_done()
 
         assert events[-1]["stage"] == "failed"
+
+    async def test_get_validity_reads_the_enrolled_fingerprint(
+        self, hass, device_id, client
+    ):
+        client.get_fingerprints.return_value = [
+            FingerprintEntry(
+                fingerprint_id=_FP_RAW[:4],
+                slot=1,
+                start_date=None,
+                end_date=dt.datetime.fromisoformat("2026-12-06T10:00:00"),
+            )
+        ]
+
+        result = await _call(
+            hass,
+            "get_fingerprint_validity",
+            device_id=device_id,
+            fingerprint=_FP_NUMBER,
+        )
+
+        assert result == {"start": None, "end": "2026-12-06T10:00:00"}
+        client.get_fingerprints.assert_awaited_once()
+        client.add_fingerprint.assert_not_awaited()
+        client.delete_fingerprint.assert_not_awaited()
 
     async def test_delete_looks_the_number_up_on_the_lock(
         self, hass, device_id, client

@@ -370,6 +370,20 @@
         }
       }
     },
+    "get_fingerprint_validity": {
+      "name": "Get fingerprint validity",
+      "description": "Read the start and end dates of an enrolled fingerprint.",
+      "fields": {
+        "device_id": {
+          "name": "Lock",
+          "description": "The TTLock lock to change."
+        },
+        "fingerprint": {
+          "name": "Fingerprint number",
+          "description": "The number shown on the fingerprint's name entity."
+        }
+      }
+    },
     "delete_fingerprint": {
       "name": "Delete fingerprint",
       "description": "Removes a fingerprint from the lock.",
