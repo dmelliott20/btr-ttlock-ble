@@ -338,6 +338,31 @@ class TtlockBlePanel extends HTMLElement {
     });
   }
 
+  _editFingerprintValidity(lock, cred) {
+    const data = { device_id: lock.device_id, fingerprint: cred.label };
+    return this._onLock(lock, "Read fingerprint validity", "Touch the lock to wake it", async () => {
+      const { response } = await this._service("get_fingerprint_validity", data, true);
+      if (!response || !("start" in response) || !("end" in response)) {
+        throw new Error("The lock did not return the fingerprint validity");
+      }
+      this._openDialog({
+        title: `Edit validity for ${cred.name || cred.label}`,
+        note: "Use the lock’s local time. If you change the start, pick a future time.",
+        fields: [
+          { id: "start", label: "Valid from", type: "datetime-local", value: response.start, required: true },
+          { id: "end", label: "Valid until", type: "datetime-local", value: response.end, required: true },
+        ],
+        submit: "Save",
+        onSubmit: (v) =>
+          this._onLock(lock, "Update fingerprint validity", "Touch the lock to wake it", async () => {
+            await this._service("set_fingerprint_validity", { ...data, ...this._validity(v) });
+            return "Validity updated and verified";
+          }),
+      });
+      return "Validity read from the lock";
+    });
+  }
+
   _deletePasscodeByDigits(lock) {
     this._openDialog({
       title: `Delete a passcode from ${lock.name} by its digits`,
@@ -538,6 +563,8 @@ class TtlockBlePanel extends HTMLElement {
         return cred && this._delete(lock, type, cred);
       case "change":
         return cred && this._changePasscode(lock, cred);
+      case "edit-validity":
+        return cred && this._editFingerprintValidity(lock, cred);
       case "delete-digits":
         return this._deletePasscodeByDigits(lock);
       case "remove":
@@ -659,6 +686,7 @@ class TtlockBlePanel extends HTMLElement {
               <span class="item-actions">
                 <button class="text" data-act="rename" ${ids} data-key="${esc(c.key)}">Name</button>
                 ${type === "passcode" ? `<button class="text" data-act="change" ${ids} data-key="${esc(c.key)}" ${dis}>Change</button>` : ""}
+                ${type === "fingerprint" ? `<button class="text" data-act="edit-validity" ${ids} data-key="${esc(c.key)}" ${dis}>Edit validity</button>` : ""}
                 <button class="text danger" data-act="delete" ${ids} data-key="${esc(c.key)}" ${dis}>Delete</button>
               </span>
             </li>`,

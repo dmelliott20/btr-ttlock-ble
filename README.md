@@ -79,6 +79,8 @@ When a step needs the lock and it has not been heard in the last few seconds, th
 
 Passcodes are stored only as a digest, and shown as their first digit and last two (`1•••56`). That is why changing a passcode asks for the current code.
 
+Use **Edit validity** on a fingerprint to read its current dates and save a new verified access window.
+
 ## Actions
 
 All of them take a `device_id` and need a key with admin rights (every key from pairing, and the owner's key from an account):
