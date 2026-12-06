@@ -376,10 +376,16 @@ class TestFingerprints:
     async def test_set_fingerprint_validity_uses_existing_enrollment(
         self, hass, device_id, client
     ):
-        client.get_fingerprints.return_value = [
-            FingerprintEntry(
-                fingerprint_id=_FP_RAW[:4], slot=1, start_date=None, end_date=None
-            )
+        client.get_fingerprints.side_effect = [
+            [FingerprintEntry(_FP_RAW[:4], 1, None, None)],
+            [
+                FingerprintEntry(
+                    _FP_RAW[:4],
+                    1,
+                    dt.datetime.fromisoformat("2026-12-06T09:00:00"),
+                    dt.datetime.fromisoformat("2026-12-06T10:00:00"),
+                )
+            ],
         ]
 
         await _call(
@@ -395,8 +401,35 @@ class TestFingerprints:
         assert args == (_FP_RAW,)
         assert kwargs["start_date"].isoformat() == "2026-12-06T09:00:00"
         assert kwargs["end_date"].isoformat() == "2026-12-06T10:00:00"
+        assert client.get_fingerprints.await_count == 2
         client.add_fingerprint.assert_not_awaited()
         client.delete_fingerprint.assert_not_awaited()
+
+    @pytest.mark.parametrize("readback", ["mismatch", "missing", "unreachable"])
+    async def test_set_fingerprint_validity_requires_readback(
+        self, hass, device_id, client, readback
+    ):
+        enrolled = FingerprintEntry(_FP_RAW[:4], 1, None, None)
+        reply = {
+            "mismatch": [enrolled],
+            "missing": [],
+            "unreachable": TTLockError("read timed out"),
+        }[readback]
+        client.get_fingerprints.side_effect = [[enrolled], reply]
+
+        with pytest.raises(HomeAssistantError) as error:
+            await _call(
+                hass,
+                "set_fingerprint_validity",
+                device_id=device_id,
+                fingerprint=_FP_NUMBER,
+                start="2026-12-06 09:00:00",
+                end="2026-12-06 10:00:00",
+            )
+
+        assert error.value.translation_key == "credential_action_failed"
+        client.set_fingerprint_validity.assert_awaited_once()
+        assert client.get_fingerprints.await_count == 2
 
     async def test_delete_of_an_unknown_number_is_refused(
         self, hass, device_id, client

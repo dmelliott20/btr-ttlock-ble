@@ -651,7 +651,22 @@ async def _async_set_fingerprint_validity(call: ServiceCall) -> None:
                 await client.set_fingerprint_validity(
                     entry.number, start_date=start, end_date=end
                 )
-                return True
+                try:
+                    fingerprints = await client.get_fingerprints()
+                except TTLockError as error:
+                    msg = "Validity update was acknowledged but could not be read back"
+                    raise TTLockError(msg) from error
+                for updated in fingerprints:
+                    if updated.number == entry.number:
+                        if (updated.start_date, updated.end_date) == (start, end):
+                            return True
+                        msg = (
+                            "Validity update was acknowledged but the lock returned "
+                            f"start={updated.start_date}, end={updated.end_date}"
+                        )
+                        raise TTLockError(msg)
+                msg = "Validity update was acknowledged but the fingerprint was absent"
+                raise TTLockError(msg)
         return False
 
     if not await _async_run(target, SERVICE_SET_FINGERPRINT_VALIDITY, _set_validity):
