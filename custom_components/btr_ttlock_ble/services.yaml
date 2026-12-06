@@ -69,3 +69,19 @@ delete_fingerprint:
       example: "42"
       selector:
         text:
+
+set_fingerprint_validity:
+  fields:
+    device_id: *lock
+    fingerprint:
+      required: true
+      selector:
+        text:
+    start:
+      required: true
+      selector:
+        datetime:
+    end:
+      required: true
+      selector:
+        datetime:

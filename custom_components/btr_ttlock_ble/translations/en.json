@@ -370,6 +370,28 @@
         }
       }
     },
+    "set_fingerprint_validity": {
+      "name": "Set fingerprint validity",
+      "description": "Change when an enrolled fingerprint can unlock the lock.",
+      "fields": {
+        "device_id": {
+          "name": "Lock",
+          "description": "The TTLock lock to change."
+        },
+        "fingerprint": {
+          "name": "Fingerprint number",
+          "description": "The number shown on the fingerprint's name entity."
+        },
+        "start": {
+          "name": "Valid from",
+          "description": "Leave empty for no start date."
+        },
+        "end": {
+          "name": "Valid until",
+          "description": "Leave empty to keep it valid for good."
+        }
+      }
+    },
     "delete_fingerprint": {
       "name": "Delete fingerprint",
       "description": "Removes a fingerprint from the lock.",
