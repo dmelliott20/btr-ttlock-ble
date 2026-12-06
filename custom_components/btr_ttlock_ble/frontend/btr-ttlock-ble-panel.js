@@ -355,7 +355,14 @@ class TtlockBlePanel extends HTMLElement {
         submit: "Save",
         onSubmit: (v) =>
           this._onLock(lock, "Update fingerprint validity", "Touch the lock to wake it", async () => {
-            await this._service("set_fingerprint_validity", { ...data, ...this._validity(v) });
+            const { response } = await this._service(
+              "set_fingerprint_validity",
+              { ...data, ...this._validity(v) },
+              true,
+            );
+            if (response?.past_start_removed) {
+              return "The lock automatically removed the start time because it was in the past. The new end time was confirmed.";
+            }
             return "Validity updated and verified";
           }),
       });

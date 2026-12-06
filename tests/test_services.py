@@ -78,7 +78,12 @@ async def _call(hass, service, **data):
         data,
         blocking=True,
         return_response=service
-        in {"add_card", "add_fingerprint", "get_fingerprint_validity"},
+        in {
+            "add_card",
+            "add_fingerprint",
+            "get_fingerprint_validity",
+            "set_fingerprint_validity",
+        },
     )
 
 
@@ -405,15 +410,42 @@ class TestFingerprints:
         client.add_fingerprint.assert_not_awaited()
         client.delete_fingerprint.assert_not_awaited()
 
-    @pytest.mark.parametrize("readback", ["mismatch", "missing", "unreachable"])
+    async def test_set_fingerprint_validity_accepts_removed_past_start(
+        self, hass, device_id, client
+    ):
+        start = dt.datetime.fromisoformat("2020-01-01T09:00:00")
+        end = dt.datetime.fromisoformat("2090-01-01T10:00:00")
+        client.get_fingerprints.side_effect = [
+            [FingerprintEntry(_FP_RAW[:4], 1, start, None)],
+            [FingerprintEntry(_FP_RAW[:4], 1, None, end)],
+        ]
+
+        response = await _call(
+            hass,
+            "set_fingerprint_validity",
+            device_id=device_id,
+            fingerprint=_FP_NUMBER,
+            start=start.isoformat(),
+            end=end.isoformat(),
+        )
+
+        assert response == {"past_start_removed": True}
+
+    @pytest.mark.parametrize(
+        "readback", ["mismatch", "missing", "unreachable", "removed_future_start"]
+    )
     async def test_set_fingerprint_validity_requires_readback(
         self, hass, device_id, client, readback
     ):
         enrolled = FingerprintEntry(_FP_RAW[:4], 1, None, None)
+        end = "2090-01-01T10:00:00"
         reply = {
             "mismatch": [enrolled],
             "missing": [],
             "unreachable": TTLockError("read timed out"),
+            "removed_future_start": [
+                FingerprintEntry(_FP_RAW[:4], 1, None, dt.datetime.fromisoformat(end))
+            ],
         }[readback]
         client.get_fingerprints.side_effect = [[enrolled], reply]
 
@@ -423,8 +455,8 @@ class TestFingerprints:
                 "set_fingerprint_validity",
                 device_id=device_id,
                 fingerprint=_FP_NUMBER,
-                start="2026-12-06 09:00:00",
-                end="2026-12-06 10:00:00",
+                start="2090-01-01 09:00:00",
+                end=end,
             )
 
         assert error.value.translation_key == "credential_action_failed"

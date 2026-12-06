@@ -186,7 +186,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     probatio.Required(ATTR_END): cv.datetime,
                 }
             ),
-            SupportsResponse.NONE,
+            SupportsResponse.OPTIONAL,
         ),
         SERVICE_DELETE_FINGERPRINT: (
             _async_delete_fingerprint,
@@ -640,14 +640,16 @@ async def _async_get_fingerprint_validity(call: ServiceCall) -> ServiceResponse:
     }
 
 
-async def _async_set_fingerprint_validity(call: ServiceCall) -> None:
+async def _async_set_fingerprint_validity(call: ServiceCall) -> ServiceResponse:
     target = _resolve(call)
     number = int(call.data[ATTR_FINGERPRINT])
     start, end = _validity(call)
 
-    async def _set_validity(client: TTLockClient) -> bool:
+    async def _set_validity(client: TTLockClient) -> dict[str, bool] | None:
         for entry in await client.get_fingerprints():
             if TtlockBleEnrolledFingerprint.from_entry(entry).number == number:
+                now = dt_util.now().replace(tzinfo=None)
+                start_was_past = start is not None and start < now
                 await client.set_fingerprint_validity(
                     entry.number, start_date=start, end_date=end
                 )
@@ -659,7 +661,13 @@ async def _async_set_fingerprint_validity(call: ServiceCall) -> None:
                 for updated in fingerprints:
                     if updated.number == entry.number:
                         if (updated.start_date, updated.end_date) == (start, end):
-                            return True
+                            return {"past_start_removed": False}
+                        if (
+                            start_was_past
+                            and updated.start_date is None
+                            and updated.end_date == end
+                        ):
+                            return {"past_start_removed": True}
                         msg = (
                             "Validity update was acknowledged but the lock returned "
                             f"start={updated.start_date}, end={updated.end_date}"
@@ -667,7 +675,11 @@ async def _async_set_fingerprint_validity(call: ServiceCall) -> None:
                         raise TTLockError(msg)
                 msg = "Validity update was acknowledged but the fingerprint was absent"
                 raise TTLockError(msg)
-        return False
+        return None
 
-    if not await _async_run(target, SERVICE_SET_FINGERPRINT_VALIDITY, _set_validity):
+    result: dict[str, bool] | None = await _async_run(
+        target, SERVICE_SET_FINGERPRINT_VALIDITY, _set_validity
+    )
+    if result is None:
         raise _not_found(target, str(number))
+    return result
